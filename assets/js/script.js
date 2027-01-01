@@ -94,8 +94,16 @@ let lastActiveSliderItem = heroSliderItems[0];
 
 const updateSliderPos = function () {
   lastActiveSliderItem.classList.remove("active");
-  heroSliderItems[currentSlidePos].classList.add("active");
-  lastActiveSliderItem = heroSliderItems[currentSlidePos];
+  const activeSliderItem = heroSliderItems[currentSlidePos];
+  activeSliderItem.classList.add("active");
+
+  const deferredImage = activeSliderItem.querySelector("img[data-slide-src]");
+  if (deferredImage) {
+    deferredImage.src = deferredImage.dataset.slideSrc;
+    deferredImage.removeAttribute("data-slide-src");
+  }
+
+  lastActiveSliderItem = activeSliderItem;
 }
 
 const slideNext = function () {
@@ -183,3 +191,54 @@ document.addEventListener('DOMContentLoaded', function() {
     dateInput.setAttribute('min', new Date().toISOString().split('T')[0]);
   }
 });
+
+const lazyBackgroundElements = document.querySelectorAll("[data-background], [data-lazy-backgrounds]");
+const lazyImages = document.querySelectorAll("img[data-lazy-src]");
+
+const loadLazyBackground = function (element) {
+  if (element.dataset.background) {
+    element.style.backgroundImage = `url("${element.dataset.background}")`;
+    delete element.dataset.background;
+  }
+
+  if (element.hasAttribute("data-lazy-backgrounds")) {
+    element.classList.add("lazy-backgrounds-loaded");
+    element.removeAttribute("data-lazy-backgrounds");
+  }
+}
+
+const loadLazyImage = function (image) {
+  image.src = image.dataset.lazySrc;
+  image.removeAttribute("data-lazy-src");
+}
+
+if ("IntersectionObserver" in window) {
+  const lazyImageObserver = new IntersectionObserver(function (entries, observer) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        loadLazyImage(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: "300px 0px" });
+
+  lazyImages.forEach(function (image) {
+    lazyImageObserver.observe(image);
+  });
+
+  const lazyBackgroundObserver = new IntersectionObserver(function (entries, observer) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        loadLazyBackground(entry.target);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: "300px 0px" });
+
+  lazyBackgroundElements.forEach(function (element) {
+    lazyBackgroundObserver.observe(element);
+  });
+} else {
+  lazyImages.forEach(loadLazyImage);
+  lazyBackgroundElements.forEach(loadLazyBackground);
+}
