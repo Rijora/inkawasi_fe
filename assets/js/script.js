@@ -27,6 +27,30 @@ const addEventOnElements = function (elements, eventType, callback) {
   }
 }
 
+const trackAnalyticsEvent = function (eventName, callback) {
+  window.dataLayer = window.dataLayer || [];
+
+  const analyticsEvent = { event: eventName };
+  if (callback) {
+    analyticsEvent.eventCallback = callback;
+    analyticsEvent.eventTimeout = 1000;
+  }
+
+  window.dataLayer.push(analyticsEvent);
+}
+
+document.querySelectorAll('a[href*="CARTA_ANKAWASI.pdf"]').forEach(function (link) {
+  link.addEventListener("click", function () {
+    trackAnalyticsEvent("menu_pdf_open");
+  });
+});
+
+document.querySelectorAll('a[href*="google.com/maps"]').forEach(function (link) {
+  link.addEventListener("click", function () {
+    trackAnalyticsEvent("directions_click");
+  });
+});
+
 
 
 /**
@@ -279,7 +303,18 @@ reservationForm.addEventListener("submit", function (event) {
   ].filter(Boolean).join("\n");
   const whatsappUrl = `https://wa.me/51987163607?text=${encodeURIComponent(reservationMessage)}`;
 
-  window.location.assign(whatsappUrl);
+  let navigationStarted = false;
+  const navigateToWhatsApp = function () {
+    if (navigationStarted) {
+      return;
+    }
+
+    navigationStarted = true;
+    window.location.assign(whatsappUrl);
+  }
+
+  trackAnalyticsEvent("reservation_whatsapp_click", navigateToWhatsApp);
+  window.setTimeout(navigateToWhatsApp, 1100);
 });
 
 const lazyBackgroundElements = document.querySelectorAll("[data-background], [data-lazy-backgrounds]");
