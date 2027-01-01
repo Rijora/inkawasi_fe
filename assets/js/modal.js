@@ -10,6 +10,7 @@
 // Obtener elementos del modal
 const modal = document.getElementById("imageModal");
 const modalClose = document.querySelector(".modal-close");
+const modalImage = modal.querySelector("img[data-lazy-src]");
 
 // Abrir modal después de que la página cargue
 window.addEventListener("load", function() {
@@ -27,6 +28,11 @@ window.addEventListener("load", function() {
     }
 
     localStorage.setItem("ankawasiModalShownYear", String(currentYear));
+    if (modalImage && modalImage.dataset.lazySrc) {
+      modalImage.src = modalImage.dataset.lazySrc;
+      modalImage.removeAttribute("data-lazy-src");
+    }
+
     modal.classList.add("show");
   }, 1000); // Espera 1 segundo después de cargar
 

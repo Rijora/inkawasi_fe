@@ -921,7 +921,6 @@ body.nav-active { overflow: hidden; }
   transform: translateX(-50%);
   width: 140px;
   height: 100%;
-  background-image: url('../images/img-pattern.svg');
   background-position: center;
   background-size: cover;
   background-repeat: repeat;
@@ -929,6 +928,10 @@ body.nav-active { overflow: hidden; }
   transition-delay: 0;
   z-index: -1;
   will-change: transform;
+}
+
+.service.lazy-backgrounds-loaded .service-card .has-before::before {
+  background-image: url('../images/img-pattern.svg');
 }
 
 .service-card:is(:hover, :focus-within) .has-before::before {
@@ -992,8 +995,11 @@ body.nav-active { overflow: hidden; }
   left: 50%;
   transform: translateX(-50%);
   width: 140px;
-  background-image: url('../images/img-pattern.svg');
   background-repeat: repeat;
+}
+
+.about.lazy-backgrounds-loaded .abs-img-1::before {
+  background-image: url('../images/img-pattern.svg');
 }
 
 .about .abs-img-2::before {
@@ -1313,9 +1319,13 @@ textarea.input-field {
 .footer-brand {
   position: relative;
   padding: 50px 40px;
-  background: var(--smoky-black-1) url("../images/footer-form-bg.png");
+  background-color: var(--smoky-black-1);
   background-position: center top;
   background-repeat: repeat;
+}
+
+.footer.lazy-backgrounds-loaded .footer-brand {
+  background-image: url("../images/footer-form-bg.png");
 }
 
 .footer-brand::before,
@@ -1323,6 +1333,10 @@ textarea.input-field {
   top: 0;
   width: 15px;
   height: 100%;
+}
+
+.footer.lazy-backgrounds-loaded .footer-brand::before,
+.footer.lazy-backgrounds-loaded .footer-brand::after {
   background-image: url("../images/footer-form-pattern.svg");
 }
 
