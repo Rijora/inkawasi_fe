@@ -38,9 +38,15 @@ const navTogglers = document.querySelectorAll("[data-nav-toggler]");
 const overlay = document.querySelector("[data-overlay]");
 
 const toggleNavbar = function () {
-  navbar.classList.toggle("active");
+  const isOpen = navbar.classList.toggle("active");
   overlay.classList.toggle("active");
   document.body.classList.toggle("nav-active");
+
+  navTogglers.forEach(function (toggler) {
+    if (toggler.tagName === "BUTTON") {
+      toggler.setAttribute("aria-expanded", String(isOpen));
+    }
+  });
 }
 
 addEventOnElements(navTogglers, "click", toggleNavbar);
@@ -88,9 +94,12 @@ const heroSlider = document.querySelector("[data-hero-slider]");
 const heroSliderItems = document.querySelectorAll("[data-hero-slider-item]");
 const heroSliderPrevBtn = document.querySelector("[data-prev-btn]");
 const heroSliderNextBtn = document.querySelector("[data-next-btn]");
+const heroSliderToggleBtn = document.querySelector("[data-slider-toggle]");
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 let currentSlidePos = 0;
 let lastActiveSliderItem = heroSliderItems[0];
+let isAutoSlidePaused = prefersReducedMotion.matches;
 
 const updateSliderPos = function () {
   lastActiveSliderItem.classList.remove("active");
@@ -136,17 +145,68 @@ heroSliderPrevBtn.addEventListener("click", slidePrev);
 
 let autoSlideInterval;
 
+const stopAutoSlide = function () {
+  clearInterval(autoSlideInterval);
+  autoSlideInterval = null;
+}
+
+const updateSliderToggle = function () {
+  heroSlider.classList.toggle("is-paused", isAutoSlidePaused);
+  heroSliderToggleBtn.setAttribute("aria-pressed", String(isAutoSlidePaused));
+  heroSliderToggleBtn.setAttribute(
+    "aria-label",
+    isAutoSlidePaused ? "Reanudar carrusel" : "Pausar carrusel"
+  );
+  heroSliderToggleBtn.querySelector("ion-icon").setAttribute(
+    "name",
+    isAutoSlidePaused ? "play-outline" : "pause-outline"
+  );
+}
+
 const autoSlide = function () {
+  if (isAutoSlidePaused) {
+    return;
+  }
+
+  stopAutoSlide();
   autoSlideInterval = setInterval(function () {
     slideNext();
   }, 7000);
 }
 
-addEventOnElements([heroSliderNextBtn, heroSliderPrevBtn], "mouseover", function () {
-  clearInterval(autoSlideInterval);
-});
+const toggleAutoSlide = function () {
+  isAutoSlidePaused = !isAutoSlidePaused;
+  updateSliderToggle();
 
-addEventOnElements([heroSliderNextBtn, heroSliderPrevBtn], "mouseout", autoSlide);
+  if (isAutoSlidePaused) {
+    stopAutoSlide();
+  } else {
+    autoSlide();
+  }
+}
+
+heroSliderToggleBtn.addEventListener("click", toggleAutoSlide);
+updateSliderToggle();
+
+const sliderControls = [heroSliderNextBtn, heroSliderPrevBtn, heroSliderToggleBtn];
+addEventOnElements(sliderControls, "mouseover", stopAutoSlide);
+addEventOnElements(sliderControls, "mouseout", autoSlide);
+addEventOnElements(sliderControls, "focus", stopAutoSlide);
+addEventOnElements(sliderControls, "blur", autoSlide);
+
+const handleReducedMotionChange = function (event) {
+  if (event.matches) {
+    isAutoSlidePaused = true;
+    stopAutoSlide();
+    updateSliderToggle();
+  }
+}
+
+if (prefersReducedMotion.addEventListener) {
+  prefersReducedMotion.addEventListener("change", handleReducedMotionChange);
+} else if (prefersReducedMotion.addListener) {
+  prefersReducedMotion.addListener(handleReducedMotionChange);
+}
 
 window.addEventListener("load", autoSlide);
 
@@ -160,7 +220,7 @@ const parallaxItems = document.querySelectorAll("[data-parallax-item]");
 
 let x, y;
 
-window.addEventListener("mousemove", function (event) {
+const updateParallax = function (event) {
 
   x = (event.clientX / window.innerWidth * 10) - 5;
   y = (event.clientY / window.innerHeight * 10) - 5;
@@ -174,8 +234,11 @@ window.addEventListener("mousemove", function (event) {
     y = y * Number(parallaxItems[i].dataset.parallaxSpeed);
     parallaxItems[i].style.transform = `translate3d(${x}px, ${y}px, 0px)`;
   }
+}
 
-});
+if (!prefersReducedMotion.matches) {
+  window.addEventListener("mousemove", updateParallax);
+}
 
 
 
@@ -188,8 +251,35 @@ document.addEventListener('DOMContentLoaded', function() {
   const dateInput = document.querySelector('input[name="reservation-date"]');
 
   if (dateInput) {
-    dateInput.setAttribute('min', new Date().toISOString().split('T')[0]);
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+
+    dateInput.setAttribute("min", `${year}-${month}-${day}`);
   }
+});
+
+const reservationForm = document.getElementById("reservationForm");
+
+reservationForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  const formData = new FormData(reservationForm);
+  const personCount = formData.get("person");
+  const optionalMessage = String(formData.get("message") || "").trim();
+  const reservationMessage = [
+    "Hola, quiero solicitar una reserva en Ankawasi.",
+    `Nombre: ${formData.get("name")}`,
+    `Teléfono: ${formData.get("phone")}`,
+    `Personas: ${personCount} ${personCount === "1" ? "persona" : "personas"}`,
+    `Fecha: ${formData.get("reservation-date")}`,
+    `Hora: ${formData.get("time")}`,
+    optionalMessage ? `Mensaje: ${optionalMessage}` : ""
+  ].filter(Boolean).join("\n");
+  const whatsappUrl = `https://wa.me/51987163607?text=${encodeURIComponent(reservationMessage)}`;
+
+  window.location.assign(whatsappUrl);
 });
 
 const lazyBackgroundElements = document.querySelectorAll("[data-background], [data-lazy-backgrounds]");
