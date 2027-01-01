@@ -6,6 +6,21 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <!-- Google Tag Manager -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+    (function (w, d, s, l, i) {
+      var firstScript = d.getElementsByTagName(s)[0];
+      var gtmScript = d.createElement(s);
+      var dataLayerQuery = l !== "dataLayer" ? "&l=" + l : "";
+      gtmScript.async = true;
+      gtmScript.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dataLayerQuery;
+      firstScript.parentNode.insertBefore(gtmScript, firstScript);
+    })(window, document, "script", "dataLayer", "GTM-T7JHJM88");
+  </script>
+  <!-- End Google Tag Manager -->
+
   <!-- 
     - primary meta tags
   -->
@@ -117,6 +132,13 @@
 </head>
 
 <body id="top">
+
+  <!-- Google Tag Manager (noscript) -->
+  <noscript>
+    <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T7JHJM88" height="0" width="0"
+      title="Google Tag Manager" style="display:none;visibility:hidden"></iframe>
+  </noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
   <!-- 
     - #PRELOADER
@@ -317,7 +339,8 @@
               Ven con la familia y siente la alegría de la comida deliciosa
             </p>
 
-            <a href="./assets/CARTA_ANKAWASI.pdf" class="btn btn-primary slider-reveal">
+            <a href="./assets/CARTA_ANKAWASI.pdf" target="_blank" rel="noopener"
+              class="btn btn-primary slider-reveal">
               <span class="text text-1">Ver nuestro menú</span>
 
               <span class="text text-2" aria-hidden="true">Ver nuestro menú</span>
